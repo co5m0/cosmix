@@ -96,7 +96,7 @@
       # --- LLM CLIs ---
       inputs.llm-agents.packages.${pkgs.system}.pi
       inputs.llm-agents.packages.${pkgs.system}.claude-code
-      inputs.llm-agents.packages.${pkgs.system}.codex
+      # inputs.llm-agents.packages.${pkgs.system}.codex
       inputs.llm-agents.packages.${pkgs.system}.antigravity
       # inputs.llm-agents.packages.${pkgs.system}.omp
 
@@ -323,14 +323,9 @@
           "extract"
           "terraform"
           "gh"
-          "vi-mode"
           "fzf"
           "kubectl"
         ];
-        extraConfig = ''
-          PROMPT="$PROMPT\$(vi_mode_prompt_info)"
-          RPROMPT="\$(vi_mode_prompt_info)$RPROMPT"
-        '';
       };
 
       initContent = lib.mkMerge [
@@ -344,10 +339,6 @@
           fi
 
           DEFAULT_USER=$USER
-          VI_MODE_RESET_PROMPT_ON_MODE_CHANGE=true
-          MODE_INDICATOR="%F{white}N%f"
-          INSERT_MODE_INDICATOR="%F{yellow}I%f"
-          VI_MODE_SET_CURSOR=true
           prompt_context(){}
           prompt_dir(){
               prompt_segment cyan $CURRENT_FG '%~'

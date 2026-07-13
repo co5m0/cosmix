@@ -157,6 +157,11 @@
 
   nixpkgs.config.allowUnfree = true;
 
+  # legcord's build pulls in pnpm, which nixos-unstable currently marks insecure
+  # (CVE-2026-48995, -50014..-50017, -50573, -55699). Explicitly permit it so the
+  # config evaluates. Revisit once nixpkgs ships a patched pnpm — drop this then.
+  nixpkgs.config.permittedInsecurePackages = [ "pnpm-10.29.2" ];
+
   documentation = {
     man.cache.enable = true;
     dev.enable = true;

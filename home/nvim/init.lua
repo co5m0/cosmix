@@ -86,6 +86,21 @@ map("n", "<C-j>", "<C-w>j", { desc = "Move to lower window" })
 map("n", "<C-k>", "<C-w>k", { desc = "Move to upper window" })
 map("n", "<C-l>", "<C-w>l", { desc = "Move to right window" })
 
+-- Terminal
+-- Open a terminal in a horizontal split (opens below; splitbelow is set)
+map("n", "<leader>tx", "<cmd>split | terminal<cr>", { desc = "Open [T]erminal (split)" })
+-- Open a terminal in a new tab
+map("n", "<leader>tt", "<cmd>tabnew | terminal<cr>", { desc = "Open [T]erminal (split)" })
+-- Open a terminal in a vertical split (opens right; splitright is set)
+map("n", "<leader>tv", "<cmd>vsplit | terminal<cr>", { desc = "Open [T]erminal ([V]split)" })
+-- Exit terminal-mode (leaves Esc fully available to TUI apps in the terminal)
+map("t", "<C-;>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
+-- Window navigation from terminal mode (mirrors the normal-mode <C-hjkl> maps)
+map("t", "<C-h>", "<C-\\><C-n><C-w>h", { desc = "Move to left window" })
+map("t", "<C-j>", "<C-\\><C-n><C-w>j", { desc = "Move to lower window" })
+map("t", "<C-k>", "<C-\\><C-n><C-w>k", { desc = "Move to upper window" })
+map("t", "<C-l>", "<C-\\><C-n><C-w>l", { desc = "Move to right window" })
+
 -- Diagnostic keymaps (Using Trouble primarily now, but these are decent fallbacks)
 map("n", "[d", vim.diagnostic.goto_prev, { desc = "Go to previous [D]iagnostic message" })
 map("n", "]d", vim.diagnostic.goto_next, { desc = "Go to next [D]iagnostic message" })
@@ -114,6 +129,18 @@ autocmd("TextYankPost", {
     group = augroup("YankHighlight", { clear = true }),
     callback = function()
         vim.highlight.on_yank()
+    end,
+})
+
+-- Terminal buffers: hide gutter chrome and start in insert mode
+autocmd("TermOpen", {
+    group = augroup("TermSettings", { clear = true }),
+    callback = function()
+        vim.opt_local.number = false
+        vim.opt_local.relativenumber = false
+        vim.opt_local.signcolumn = "no"
+        vim.opt_local.cursorcolumn = false -- global cursorcolumn is on
+        vim.cmd("startinsert")
     end,
 })
 
@@ -287,6 +314,12 @@ require("lazy").setup({
         },
         config = function()
             require("neo-tree").setup({
+                sync_root_with_cwd = true,
+                respect_buf_cwd = true,
+                update_focused_file = {
+                    enable = true,
+                    update_root = true
+                },
                 close_if_last_window = true,
                 filesystem = {
                     filtered_items = {
@@ -678,5 +711,29 @@ require("lazy").setup({
                 },
             })
         end,
+    },
+
+    -- Neogit
+    {
+        "NeogitOrg/neogit",
+        lazy = true,
+        dependencies = {
+            -- Only one of these is needed.
+            "sindrets/diffview.nvim", -- optional
+            -- "esmuellert/codediff.nvim", -- optional
+
+            -- For a custom log pager
+            "m00qek/baleia.nvim", -- optional
+
+            -- Only one of these is needed.
+            "nvim-telescope/telescope.nvim", -- optional
+            -- "ibhagwan/fzf-lua",      -- optional
+            -- "nvim-mini/mini.pick",   -- optional
+            -- "folke/snacks.nvim",     -- optional
+        },
+        cmd = "Neogit",
+        keys = {
+            { "<leader>gg", "<cmd>Neogit<cr>", desc = "Show Neogit UI" }
+        }
     },
 })
