@@ -92,6 +92,21 @@
 
       # -- Hypr ---
       hyprshot
+      # Interactive `hyprctl` monitor configurator (run: configure-monitor).
+      # runtimeInputs are prepended to PATH so the parsing tools are present
+      # even when launched from a minimal-env Hyprland keybind; hyprctl itself
+      # comes from the running compositor session.
+      (pkgs.writeShellApplication {
+        name = "configure-monitor";
+        runtimeInputs = with pkgs; [
+          jq
+          fzf
+          gnugrep
+          gawk
+          coreutils
+        ];
+        text = builtins.readFile ./hypr/configure-monitor.sh;
+      })
 
       # --- LLM CLIs ---
       inputs.llm-agents.packages.${pkgs.system}.pi
@@ -323,9 +338,14 @@
           "extract"
           "terraform"
           "gh"
+          "vi-mode"
           "fzf"
           "kubectl"
         ];
+        extraConfig = ''
+          PROMPT="$PROMPT\$(vi_mode_prompt_info)"
+          RPROMPT="\$(vi_mode_prompt_info)$RPROMPT"
+        '';
       };
 
       initContent = lib.mkMerge [
@@ -339,6 +359,10 @@
           fi
 
           DEFAULT_USER=$USER
+          VI_MODE_RESET_PROMPT_ON_MODE_CHANGE=true
+          MODE_INDICATOR="%F{white}N%f"
+          INSERT_MODE_INDICATOR="%F{yellow}I%f"
+          VI_MODE_SET_CURSOR=true
           prompt_context(){}
           prompt_dir(){
               prompt_segment cyan $CURRENT_FG '%~'
