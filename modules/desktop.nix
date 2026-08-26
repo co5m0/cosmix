@@ -32,6 +32,16 @@
   console.keyMap = "us";
 
   # --- Greeter ---
+  # tuigreet is pinned to 0.9.1 through the `nixpkgs-tuigreet` flake input.
+  # 0.11.0 cannot complete the greetd PAM conversation, which makes graphical
+  # login impossible. See the input comment in flake.nix for the full trace.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      tuigreet =
+        inputs.nixpkgs-tuigreet.legacyPackages.${prev.stdenv.hostPlatform.system}.tuigreet;
+    })
+  ];
+
   # tuigreet reads .desktop files from XDG_DATA_DIRS and execs the chosen
   # file's Exec= line. `--remember-session` makes the first pick stick on
   # subsequent logins.

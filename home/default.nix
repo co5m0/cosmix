@@ -56,9 +56,9 @@
       bat
 
       # --- Languages / toolchains ---
-      nodejs_22
+      nodejs_24
       corepack_24
-      typescript
+      typescript-go
       go
       gopls
       rustup
@@ -68,7 +68,7 @@
       (python3.withPackages (p: [ p.ipython ]))
 
       # --- Nix tooling ---
-      sops
+      # sops
       nil
       nixfmt
       statix
@@ -112,8 +112,10 @@
       inputs.llm-agents.packages.${pkgs.system}.pi
       inputs.llm-agents.packages.${pkgs.system}.claude-code
       # inputs.llm-agents.packages.${pkgs.system}.codex
-      inputs.llm-agents.packages.${pkgs.system}.antigravity
-      # inputs.llm-agents.packages.${pkgs.system}.omp
+      inputs.llm-agents.packages.${pkgs.system}.antigravity-cli
+
+      inputs.jailed-agents.packages.${pkgs.system}.jailed-pi
+      inputs.jailed-agents.packages.${pkgs.system}.jailed-claude-code
 
       # --- Dev Tools ---
       inputs.dagger.packages.${pkgs.system}.dagger
@@ -165,10 +167,6 @@
       "$HOME/.npm-global/bin"
       "$HOME/.local/share/flutter/bin"
     ];
-
-    activation.installNpmGlobalPackages = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      $DRY_RUN_CMD ${pkgs.nodejs_22}/bin/npm install -g --prefix "$HOME/.npm-global" @github/copilot 2>&1 | tail -3
-    '';
 
     file = {
       ".tmux.conf".source = "${inputs.oh-my-tmux}/.tmux.conf";

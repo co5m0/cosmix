@@ -17,6 +17,15 @@
     # Single channel: nixos-unstable.
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # tuigreet pinned to nixpkgs 26.11.20260805, which carries tuigreet 0.9.1.
+    # tuigreet 0.11.0 arrived with nixpkgs 26.11.20260816 on 2026-08-17 and
+    # breaks greetd login: the greeter fires an auth request for the remembered
+    # user seconds after start, then drops its greetd socket
+    # ("pam_conv: i/o error: Connection refused"), so no session ever opens.
+    # Deliberately NOT `follows nixpkgs` — the older tree is the whole point.
+    # Drop this input once tuigreet ships a fix.
+    nixpkgs-tuigreet.url = "github:nixos/nixpkgs/b7c2ada94fe99c15b0dbcf4d11fd7850b957a436";
+
     # home-manager master tracks unstable.
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
@@ -54,6 +63,8 @@
     vegadiff.url = "github:co5m0/vegadiff";
 
     vicinae.url = "github:vicinaehq/vicinae";
+
+    jailed-agents.url = "github:andersonjoseph/jailed-agents";
   };
 
   outputs =
@@ -67,6 +78,7 @@
       llm-agents,
       vegadiff,
       vicinae,
+      jailed-agents,
       ...
     }@inputs:
     let
