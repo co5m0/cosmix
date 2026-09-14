@@ -133,14 +133,32 @@ autocmd("TextYankPost", {
 })
 
 -- Terminal buffers: hide gutter chrome and start in insert mode
+local term_settings = augroup("TermSettings", { clear = true })
+-- last-output timestamp per terminal buffer, read by the agent picker
+local terminal_activity = {}
 autocmd("TermOpen", {
-    group = augroup("TermSettings", { clear = true }),
+    group = term_settings,
     callback = function()
         vim.opt_local.number = false
         vim.opt_local.relativenumber = false
         vim.opt_local.signcolumn = "no"
         vim.opt_local.cursorcolumn = false -- global cursorcolumn is on
         vim.cmd("startinsert")
+        vim.api.nvim_buf_attach(vim.api.nvim_get_current_buf(), false, {
+            on_lines = function(_, b)
+                terminal_activity[b] = (vim.uv or vim.loop).now()
+            end,
+        })
+    end,
+})
+
+-- The tabline is not redrawn when b:term_title changes
+autocmd({ "TermLeave", "TextChangedT", "BufEnter" }, {
+    group = term_settings,
+    callback = function()
+        vim.schedule(function()
+            vim.cmd.redrawtabline()
+        end)
     end,
 })
 
@@ -299,6 +317,15 @@ require("lazy").setup({
                 show_icon = false,
                 modify_indicator = "+",
                 no_name = "No name",
+                fnamemodify = function(bufname)
+                    if bufname:match("^term://") then
+                        local title = vim.b[vim.fn.bufnr(bufname)].term_title
+                        if title and title ~= "" and not title:match("^term://") then
+                            return title
+                        end
+                    end
+                    return vim.fn.fnamemodify(bufname, ":t")
+                end,
             })
         end,
     },
@@ -417,7 +444,98 @@ require("lazy").setup({
             })
             pcall(telescope.load_extension, "fzf")
 
+            -- Agent terminals picker
+            local agent_clis = { claude = true, codex = true, antigravity = true, pi = true }
+            vim.api.nvim_set_hl(0, "AgentBusy", { fg = "#61afef", default = true })
+            vim.api.nvim_set_hl(0, "AgentIdle", { fg = "#98c379", default = true })
+
+            local function find_agent(pid)
+                local proc = vim.api.nvim_get_proc(pid)
+                if proc then
+                    -- nix wraps binaries: claude runs as .claude-wrapped
+                    local name = proc.name:gsub("^%.", ""):gsub("%-wrapped$", "")
+                    if agent_clis[name] then
+                        return name
+                    end
+                end
+                for _, child in ipairs(vim.api.nvim_get_proc_children(pid)) do
+                    local nested = find_agent(child)
+                    if nested then
+                        return nested
+                    end
+                end
+            end
+
+            local function agent_picker()
+                local entries = {}
+                for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+                    if vim.bo[buf].buftype == "terminal" then
+                        local pid = vim.b[buf].terminal_job_pid
+                        local agent = pid and find_agent(pid)
+                        if agent then
+                            -- ponytail: status is a snapshot at picker open; reopen to refresh
+                            local now = (vim.uv or vim.loop).now()
+                            table.insert(entries, {
+                                bufnr = buf,
+                                busy = now - (terminal_activity[buf] or 0) < 2000,
+                                display = string.format("%s: %s", agent, vim.b[buf].term_title or ""),
+                            })
+                        end
+                    end
+                end
+                require("telescope.pickers")
+                    .new({}, {
+                        prompt_title = "Agents",
+                        finder = require("telescope.finders").new_table({
+                            results = entries,
+                            entry_maker = function(e)
+                                return {
+                                    value = e,
+                                    ordinal = e.display,
+                                    display = function()
+                                        local hl = e.busy and "AgentBusy" or "AgentIdle"
+                                        return "● " .. e.display, { { { 0, #"●" }, hl } }
+                                    end,
+                                }
+                            end,
+                        }),
+                        sorter = require("telescope.config").values.generic_sorter({}),
+                        previewer = require("telescope.previewers").new_buffer_previewer({
+                            title = "Conversation",
+                            define_preview = function(self, entry)
+                                local lines = vim.api.nvim_buf_get_lines(entry.value.bufnr, 0, -1, false)
+                                while #lines > 0 and lines[#lines] == "" do
+                                    table.remove(lines)
+                                end
+                                vim.api.nvim_buf_set_lines(self.state.bufnr, 0, -1, false, lines)
+                                local win = self.state.winid
+                                vim.schedule(function()
+                                    if vim.api.nvim_win_is_valid(win) then
+                                        vim.api.nvim_win_set_cursor(win, { math.max(#lines, 1), 0 })
+                                    end
+                                end)
+                            end,
+                        }),
+                        attach_mappings = function(prompt_bufnr)
+                            require("telescope.actions").select_default:replace(function()
+                                local entry = require("telescope.actions.state").get_selected_entry()
+                                require("telescope.actions").close(prompt_bufnr)
+                                local win = vim.fn.win_findbuf(entry.value.bufnr)[1]
+                                if win then
+                                    vim.api.nvim_set_current_win(win)
+                                else
+                                    vim.api.nvim_set_current_buf(entry.value.bufnr)
+                                end
+                                vim.cmd("startinsert")
+                            end)
+                            return true
+                        end,
+                    })
+                    :find()
+            end
+
             -- Keymaps
+            vim.keymap.set("n", "<leader>ta", agent_picker, { desc = "[T]erminal [A]gents" })
             vim.keymap.set("n", "<leader>?", builtin.oldfiles, { desc = "[?] Find recently opened files" })
             vim.keymap.set("n", "<leader>p", builtin.find_files, { desc = "Search Git Files" })
             vim.keymap.set("n", "<C-p>", builtin.git_files, { desc = "Search Files" })
