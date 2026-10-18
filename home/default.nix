@@ -58,7 +58,7 @@
       # --- Languages / toolchains ---
       nodejs_24
       corepack_24
-      typescript-go
+      typescript
       go
       gopls
       rustup
@@ -114,12 +114,10 @@
       # inputs.llm-agents.packages.${pkgs.system}.codex
       inputs.llm-agents.packages.${pkgs.system}.antigravity-cli
 
-      inputs.jailed-agents.packages.${pkgs.system}.jailed-pi
-      inputs.jailed-agents.packages.${pkgs.system}.jailed-claude-code
-
       # --- Dev Tools ---
       inputs.dagger.packages.${pkgs.system}.dagger
       inputs.vegadiff.packages.${pkgs.system}.vegadiff
+      inputs.worktrunk.packages.${pkgs.system}.worktrunk
 
       # --- Editor ---
       # Bare neovim (no HM module): init.lua + lazy.nvim manage plugins at
@@ -201,8 +199,12 @@
     "yazi/yazi.toml".source = ./yazi/yazi.toml;
     "gh-dash/config.yml".source = ./gh-dash/config.yml;
     "fontconfig/fonts.conf".source = ./fontconfig/fonts.conf;
+    # "DankMaterialShell/plugins/agentUsage" = {
+    #   source = ./dms/agents;
+    #   recursive = true;
+    # };
 
-    # Recursive: ghostty config + shaders subdir
+    # Recursive: ghostty config + themes subdir
     "ghostty" = {
       source = ./ghostty;
       recursive = true;
@@ -394,6 +396,10 @@
 
   services = {
     ssh-agent.enable = true;
+    kdeconnect = {
+      enable = true;
+      indicator = true;
+    };
   };
 
   # Propagate session env into systemd --user (flatpak portals, etc.)
@@ -416,7 +422,13 @@
 
   # GTK module on so HM wires xdg paths correctly; DMS matugen writes the
   # actual color overrides.
-  gtk.enable = true;
+  gtk = {
+    enable = true;
+    iconTheme = {
+      name = "Papirus-Dark";
+      package = pkgs.papirus-icon-theme;
+    };
+  };
 
   # DankMaterialShell is installed system-wide via the NixOS module
   # (see modules/desktop.nix). Configs land in /etc/xdg/quickshell/dms.

@@ -1,6 +1,6 @@
-{ pkgs, inputs, ... }:
+{ pkgs, osConfig, ... }:
 let
-  vicinae = inputs.vicinae.packages.${pkgs.system}.default;
+  vicinae = osConfig.programs.vicinae.input-server.package;
 in
 {
   imports = [ ./binds.nix ];

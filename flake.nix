@@ -63,8 +63,12 @@
     vegadiff.url = "github:co5m0/vegadiff";
 
     vicinae.url = "github:vicinaehq/vicinae";
+    vicinae.inputs.nixpkgs.follows = "nixpkgs";
 
     jailed-agents.url = "github:andersonjoseph/jailed-agents";
+
+    worktrunk.url = "github:max-sixty/worktrunk";
+    worktrunk.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -107,6 +111,7 @@
         # System-wide DankMaterialShell — places quickshell configs in
         # /etc/xdg/quickshell/dms (per upstream docs).
         dms.nixosModules.dank-material-shell
+        vicinae.nixosModules.default
       ];
 
       mkHost =

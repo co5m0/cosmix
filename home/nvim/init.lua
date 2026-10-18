@@ -402,7 +402,7 @@ require("lazy").setup({
                         return "]c"
                     end
                     vim.schedule(function()
-                        gs.next_hunk()
+                        gs.nav_hunk()
                     end)
                     return "<Ignore>"
                 end, { expr = true, desc = "Next Hunk" })
@@ -694,6 +694,20 @@ require("lazy").setup({
                 terraformls = {},
                 tflint = {},
                 gopls = {},
+                tsgo = {
+                    cmd = { "tsc", "--lsp", "--stdio" },
+                    settings = {
+                        typescript = {
+                            inlayHints = {
+                                parameterNames = { enabled = "all" },
+                            },
+                            preferences = {
+                                includeCompletionsForModuleExports = true,
+                                quoteStyle = "auto",
+                            },
+                        },
+                    },
+                },
                 rust_analyzer = {},
                 zls = {},
                 lua_ls = {
@@ -765,21 +779,6 @@ require("lazy").setup({
                 end,
             })
         end,
-    },
-
-    -- Typescript Tools (Dedicated plugin)
-    {
-        "pmizio/typescript-tools.nvim",
-        dependencies = { "nvim-lua/plenary.nvim", "neovim/nvim-lspconfig" },
-        opts = {
-            settings = {
-                tsserver_file_preferences = {
-                    includeInlayParameterNameHints = "all",
-                    includeCompletionsForModuleExports = true,
-                    quotePreference = "auto",
-                },
-            },
-        },
     },
 
     -- Completion

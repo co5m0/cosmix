@@ -15,6 +15,17 @@
 
   services.displayManager.defaultSession = "hyprland";
 
+  # Hyprland links the glibc of its pinned nixpkgs; system Mesa from a newer
+  # nixpkgs needs a newer glibc and fails to load inside Hyprland.
+  hardware.graphics =
+    let
+      pkgs-hypr = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+    in
+    {
+      package = pkgs-hypr.mesa;
+      package32 = pkgs-hypr.pkgsi686Linux.mesa;
+    };
+
   # --- DankMaterialShell (system-wide install per upstream docs) ---
   # Provides bar, launcher, lock, idle, notifications, control center,
   # polkit agent. Quickshell configs live at /etc/xdg/quickshell/dms.
@@ -25,6 +36,8 @@
     enable = true;
     systemd.enable = true;
   };
+  # Without a Qt platform theme, Quickshell only searches hicolor for tray icons.
+  systemd.user.services.dms.environment.QS_ICON_THEME = "Papirus-Dark";
 
   programs.dconf.enable = true;
 
@@ -117,7 +130,7 @@
   environment.systemPackages = with pkgs; [
     seahorse
     libsecret
-    gcr
+    gcr_3
     v4l-utils
     libcamera
 
@@ -138,10 +151,14 @@
     # Kubernetes helper (system-wide so root can use it too)
     kubernetes-helm
 
-    inputs.vicinae.packages.${pkgs.system}.default
+    config.programs.vicinae.input-server.package
   ];
 
-  services.dbus.packages = [ pkgs.gcr ];
+  # Upstream pins gcc15Stdenv, but numen follows our default (gcc 16) stdenv; the libstdc++ mismatch fails the link.
+  programs.vicinae.input-server.package =
+    inputs.vicinae.packages.${pkgs.system}.default.override { gcc15Stdenv = pkgs.stdenv; };
+
+  services.dbus.packages = [ pkgs.gcr_3 ];
 
   # --- Portals (Wayland) ---
   xdg.portal = {

@@ -62,59 +62,64 @@
   services.power-profiles-daemon.enable = false;
   services.tlp = {
     enable = true;
+    # Entries matching a TLP default are omitted: a restated default diverges
+    # silently when upstream changes it.
     settings = {
-      # CPU Performance Management
-      CPU_SCALING_GOVERNOR_ON_AC = "performance";
+      # --- CPU: amd-pstate-epp, active mode ---
+      # The governor must be "powersave" on BOTH profiles. Under amd-pstate-epp
+      # "powersave" is the normal dynamic mode; "performance" pins CPPC des_perf
+      # to highest_perf AND locks EPP to "performance". That silently voided
+      # CPU_ENERGY_PERF_POLICY_ON_AC below for as long as it was set.
+      CPU_SCALING_GOVERNOR_ON_AC = "powersave";
       CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
-      CPU_ENERGY_PERF_POLICY_ON_AC = "balance_power";
-      CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
 
-      # AMD-specific: CPU boost behavior
+      # Both match TLP defaults. Kept explicit because the AC value was dead and
+      # nothing in the config said so.
+      CPU_ENERGY_PERF_POLICY_ON_AC = "balance_performance";
+      CPU_ENERGY_PERF_POLICY_ON_BAT = "balance_power";
+
+      # Just under the Zen 5c ceiling (3506494 kHz), so this is a no-op on the
+      # four efficiency cores and trims only the steep top of the Zen 5 V/f
+      # curve. Never pair with CPU_BOOST_ON_BAT=0: TLP applies boost after the
+      # cap, and boost=0 re-clamps every thread to nominal_perf (2.0 GHz).
+      CPU_SCALING_MAX_FREQ_ON_BAT = 3500000;
+
+      # Explicit on both profiles: TLP ships no default for these, so omitting
+      # them leaves the sysfs node at whatever last wrote it. Dropping
+      # CPU_BOOST_ON_BAT=0 alone would have stranded boost off forever.
       CPU_BOOST_ON_AC = 1;
-      CPU_BOOST_ON_BAT = 0;
+      CPU_BOOST_ON_BAT = 1;
 
-      # Platform profiles (AMD-specific)
+      # TLP defaults here are "performance" and "balanced".
       PLATFORM_PROFILE_ON_AC = "balanced";
       PLATFORM_PROFILE_ON_BAT = "low-power";
 
-      # GPU Power Management (AMD)
-      RADEON_DPM_PERF_LEVEL_ON_AC = "auto";
-      RADEON_DPM_PERF_LEVEL_ON_BAT = "low";
-      RADEON_DPM_STATE_ON_AC = "performance";
-      RADEON_DPM_STATE_ON_BAT = "battery";
+      # Misleading name: RADEON_DPM_PERF_LEVEL_* writes
+      # power_dpm_force_performance_level and does drive amdgpu (TLP
+      # func.d/45-tlp-func-gpu:281). "low" pinned the iGPU to its 600 MHz step
+      # on battery. RADEON_DPM_STATE_* is the radeon-only half, dropped.
+      # AMDGPU_ABM_LEVEL_* is unset on purpose: this panel exposes no
+      # panel_power_savings node, so it would be silently ignored.
+      RADEON_DPM_PERF_LEVEL_ON_BAT = "auto";
 
-      # PCIe Active State Power Management
-      # CRITICAL: With amdgpu.runpm=0 (GPU runtime PM disabled), PCIe ASPM must be
-      # conservative to avoid GPU communication issues during suspend/resume cycles.
-      PCIE_ASPM_ON_AC = "performance";
-      # Use 'default' instead of 'powersupersave' on battery to prevent PCIe link
-      # instability with GPU when combined with amdgpu.runpm=0
-      PCIE_ASPM_ON_BAT = "default";
+      # Was "on", which held nvme, mt7925e, r8169, both USB4 controllers, the
+      # NPU and the ccp permanently awake to protect a GPU that never needed it:
+      # TLP's RUNTIME_PM_DRIVER_DENYLIST default already contains "amdgpu".
+      # Setting that variable replaces the default list, so re-add amdgpu if you
+      # ever do. PCIE_ASPM_ON_AC is dropped for the same reason; "performance"
+      # disabled L0s/L1/L1.2 on every link.
+      RUNTIME_PM_ON_AC = "auto";
 
-      # Runtime Power Management for PCI(e) devices
-      # 'on' = disable runtime PM (compatible with amdgpu.runpm=0)
-      RUNTIME_PM_ON_AC = "on";
-      RUNTIME_PM_ON_BAT = "auto";
-
-      # Exclude AMD GPU from runtime PM (already handled by amdgpu.runpm=0 kernel param)
-      # AMD Strix Point GPU is at PCI address c4:00.0 (0000:c4:00.0)
-      RUNTIME_PM_DENYLIST = "c4:00.0";
-
-      # USB autosuspend (now properly managed without kernel param conflict)
-      USB_AUTOSUSPEND = 1;
-      USB_EXCLUDE_BTUSB = 1; # Don't suspend Bluetooth
-      USB_EXCLUDE_PHONE = 1; # Don't suspend tethered phones
+      # Both default to 0.
+      USB_EXCLUDE_BTUSB = 1;
+      USB_EXCLUDE_PHONE = 1;
       # Synaptics fingerprint reader (06cb:00f9): loses state after s2idle resume,
-      # causing fprintd "device disconnected" errors. Exclude from autosuspend.
+      # causing fprintd "device disconnected" errors.
       # Chicony Integrated Camera (04f2:b840): fails to wake from USB autosuspend,
       # causing corrupted/frozen video stream in browsers.
       USB_DENYLIST = "06cb:00f9 04f2:b840";
 
-      # Suspend/Resume optimization for AMD
-      # Restore radio device state after suspend (WiFi/Bluetooth)
-      RESTORE_DEVICE_STATE_ON_STARTUP = 1;
-
-      # Battery Charge Thresholds (60-80% for longevity)
+      # Battery charge thresholds for longevity.
       START_CHARGE_THRESH_BAT0 = 60;
       STOP_CHARGE_THRESH_BAT0 = 90;
     };
