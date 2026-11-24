@@ -27,8 +27,10 @@
     nixpkgs-tuigreet.url = "github:nixos/nixpkgs/b7c2ada94fe99c15b0dbcf4d11fd7850b957a436";
 
     # home-manager master tracks unstable.
-    home-manager.url = "github:nix-community/home-manager";
-    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Compositor + shell
     # Pinned to a release tag for stable cache hits — `main` would change
@@ -37,11 +39,15 @@
 
     # Pinned to /stable per upstream NixOS-flake docs:
     # https://danklinux.com/docs/dankmaterialshell/nixos-flake
-    dms.url = "github:AvengeMedia/DankMaterialShell/stable";
-    dms.inputs.nixpkgs.follows = "nixpkgs";
+    dms = {
+      url = "github:AvengeMedia/DankMaterialShell/stable";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
-    zen-browser.url = "github:0xc000022070/zen-browser-flake";
-    zen-browser.inputs.nixpkgs.follows = "nixpkgs";
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     oh-my-tmux = {
       url = "github:gpakosz/.tmux";
@@ -50,12 +56,16 @@
 
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
-    sops-nix.url = "github:Mic92/sops-nix";
-    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Dagger CLI (containerized CI/CD)
-    dagger.url = "github:dagger/nix";
-    dagger.inputs.nixpkgs.follows = "nixpkgs";
+    dagger = {
+      url = "github:dagger/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # numtide LLM-agent packaged CLIs (provides `pi`)
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -67,8 +77,10 @@
 
     jailed-agents.url = "github:andersonjoseph/jailed-agents";
 
-    worktrunk.url = "github:max-sixty/worktrunk";
-    worktrunk.inputs.nixpkgs.follows = "nixpkgs";
+    worktrunk = {
+      url = "github:max-sixty/worktrunk";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
