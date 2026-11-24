@@ -694,6 +694,7 @@ require("lazy").setup({
                             return prettier_args
                         end,
                     },
+                    jq = { args = { "--indent", "2" } },
                     biome = { prefer_local = "node_modules/.bin" },
                     oxfmt = {
                         command = "oxfmt",
@@ -893,5 +894,18 @@ require("lazy").setup({
         keys = {
             { "<leader>gg", "<cmd>Neogit<cr>", desc = "Show Neogit UI" }
         }
+    },
+
+    -- Sessions
+    {
+        "folke/persistence.nvim",
+        event = "BufReadPre",
+        opts = {},
+        keys = {
+            { "<leader>qs", function() require("persistence").load() end,                desc = "Restore Session (cwd)" },
+            { "<leader>qS", function() require("persistence").select() end,              desc = "Select Session" },
+            { "<leader>ql", function() require("persistence").load({ last = true }) end, desc = "Restore Last Session" },
+            { "<leader>qd", function() require("persistence").stop() end,                desc = "Don't Save Current Session" },
+        },
     },
 })
