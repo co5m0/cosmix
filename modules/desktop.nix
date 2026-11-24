@@ -35,6 +35,8 @@ in
   programs.dank-material-shell = {
     enable = true;
     systemd.enable = true;
+    # khal 0.14.1 in current nixpkgs fails to build its man output.
+    enableCalendarEvents = false;
   };
   # Without a Qt platform theme, Quickshell only searches hicolor for tray icons.
   systemd.user.services.dms.environment.QS_ICON_THEME = "Papirus-Dark";
@@ -118,6 +120,17 @@ in
             }
           }
         '')
+      ];
+
+      # Matches the GPU port, not the monitor: another display on this port gets the name too.
+      extraConfig."51-rename-monitor-sink"."monitor.alsa.rules" = [
+        {
+          matches = [ { "node.name" = "alsa_output.pci-0000_c4_00.1.HiFi__HDMI4__sink"; } ];
+          actions.update-props = {
+            "node.description" = "Odyssey G85SB";
+            "node.nick" = "Odyssey G85SB";
+          };
+        }
       ];
     };
   };
