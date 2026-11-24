@@ -10,7 +10,6 @@
       }
     ];
     packages = [
-      "org.libreoffice.LibreOffice"
       "com.spotify.Client"
 
       # Browsers (sandboxed)

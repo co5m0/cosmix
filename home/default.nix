@@ -33,27 +33,22 @@
       unzip
       ripgrep
       fd
-      wl-clipboard
       jq
       yq
       tree
       delta
-      nnn
       yazi
       cosmic-files
       gcc
       gnumake
       gnupg
-      pass
 
       # --- System monitoring ---
       btop
       nvtopPackages.amd
       powertop
-      fastfetch
 
       # --- Shell helpers ---
-      eza
       bat
 
       # --- Languages / toolchains ---

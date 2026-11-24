@@ -160,9 +160,6 @@ in
 
     # Default terminal (referenced by hyprland Super+Return)
     ghostty
-
-    # Kubernetes helper (system-wide so root can use it too)
-    kubernetes-helm
     xdg-terminal-exec
 
     config.programs.vicinae.input-server.package

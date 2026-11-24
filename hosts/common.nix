@@ -125,8 +125,6 @@
     usbutils
 
     netcat-gnu
-
-    kind
   ];
 
   services.keyd = {
