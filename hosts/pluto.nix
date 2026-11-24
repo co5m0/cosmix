@@ -7,6 +7,7 @@
 
 {
   imports = [
+    inputs.rex.nixosModules.default
     ./common.nix
     ../hardware-configuration.nix
     ../modules/amd-optimization.nix
@@ -14,6 +15,12 @@
   ];
 
   networking.hostName = "pluto";
+
+  services.rex.enable = true;
+  users.users.co5mo.extraGroups = [ "rex" ];
+  home-manager.users.co5mo.home.packages = [
+    inputs.renux.packages.${pkgs.stdenv.hostPlatform.system}.default
+  ];
 
   # --- Boot (T14 Strix Point specifics) ---
   boot.kernelPackages = pkgs.linuxPackages_latest;

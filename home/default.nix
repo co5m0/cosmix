@@ -199,6 +199,9 @@
     "yazi/yazi.toml".source = ./yazi/yazi.toml;
     "gh-dash/config.yml".source = ./gh-dash/config.yml;
     "fontconfig/fonts.conf".source = ./fontconfig/fonts.conf;
+    "rex/init.lua".source = ./rex/init.lua;
+    "rex/layouts.lua".source = ./rex/layouts.lua;
+    "renux/themes/Catppuccin Macchiato".source = "${pkgs.ghostty}/share/ghostty/themes/Catppuccin Macchiato";
     # "DankMaterialShell/plugins/agentUsage" = {
     #   source = ./dms/agents;
     #   recursive = true;
@@ -354,7 +357,7 @@
           path=("$HOME/.local/share/flutter/bin" $path)
         '')
         ''
-          if command -v tmux &> /dev/null && [ -z "$TMUX" ]; then
+          if command -v tmux &> /dev/null && [ -z "$TMUX" ] && [ -z "$REX_BLOCK" ]; then
             tmux attach-session -t default || tmux new-session -s default
           fi
 

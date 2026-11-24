@@ -71,6 +71,8 @@
     llm-agents.url = "github:numtide/llm-agents.nix";
 
     vegadiff.url = "github:co5m0/vegadiff";
+    renux.url = "github:co5m0/renux";
+    rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
 
     vicinae.url = "github:vicinaehq/vicinae";
     vicinae.inputs.nixpkgs.follows = "nixpkgs";
