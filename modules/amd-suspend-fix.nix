@@ -116,7 +116,7 @@
           for dir in "$XDG_RUNTIME_DIR"/hypr/*/; do
             [ -S "$dir/.socket.sock" ] || continue
             HYPRLAND_INSTANCE_SIGNATURE="$(basename "$dir")" \
-              hyprctl dispatch dpms on || true
+              hyprctl dispatch 'hl.dsp.dpms({ action = "on" })' || true
           done
         done
       '';

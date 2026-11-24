@@ -4,7 +4,7 @@
 #
 # Probes connected monitors with `hyprctl monitors`, presents each monitor's
 # capabilities through fzf, and lets you pick a resolution, refresh rate,
-# position and scale before applying the result with `hyprctl keyword monitor`.
+# position and scale before applying the result with `hyprctl eval`.
 #
 # Changes are applied at runtime only and do not survive a Hyprland reload;
 # to persist, mirror the printed monitor line into your declarative config.
@@ -148,11 +148,11 @@ fi
 
 # --- 7. build, confirm, apply ----------------------------------------------
 
-monitor_string="${name}, ${resolution}, ${position}, ${scale}"
+monitor_lua="hl.monitor({ output = \"${name}\", mode = \"${resolution}\", position = \"${position}\", scale = \"${scale}\" })"
 
 echo
 echo "Monitor configuration:"
-echo "    hyprctl keyword monitor \"${monitor_string}\""
+echo "    ${monitor_lua}"
 echo
 read -rp "Apply this configuration? [y/N] " confirm
 if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
@@ -160,7 +160,7 @@ if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
     exit 0
 fi
 
-if hyprctl keyword monitor "$monitor_string"; then
+if [[ "$(hyprctl eval "$monitor_lua")" == "ok" ]]; then
     echo
     echo "Applied. Current state:"
     hyprctl monitors | grep -A1 "Monitor ${name} "

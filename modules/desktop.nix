@@ -1,5 +1,9 @@
 { config, pkgs, inputs, ... }:
 
+let
+  system = pkgs.stdenv.hostPlatform.system;
+  pkgs-hypr = inputs.hyprland.inputs.nixpkgs.legacyPackages.${system};
+in
 {
   # --- Compositor (Hyprland nixosModule imported via flake) ---
   # Native session launch (no UWSM): Hyprland is started directly from
@@ -17,14 +21,10 @@
 
   # Hyprland links the glibc of its pinned nixpkgs; system Mesa from a newer
   # nixpkgs needs a newer glibc and fails to load inside Hyprland.
-  hardware.graphics =
-    let
-      pkgs-hypr = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-    in
-    {
-      package = pkgs-hypr.mesa;
-      package32 = pkgs-hypr.pkgsi686Linux.mesa;
-    };
+  hardware.graphics = {
+    package = pkgs-hypr.mesa;
+    package32 = pkgs-hypr.pkgsi686Linux.mesa;
+  };
 
   # --- DankMaterialShell (system-wide install per upstream docs) ---
   # Provides bar, launcher, lock, idle, notifications, control center,

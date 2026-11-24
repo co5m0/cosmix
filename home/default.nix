@@ -433,6 +433,5 @@
   # DankMaterialShell is installed system-wide via the NixOS module
   # (see modules/desktop.nix). Configs land in /etc/xdg/quickshell/dms.
 
-  # Hyprland user config lives in ./hyprland (declarative attrset via
-  # wayland.windowManager.hyprland.settings, split into hyprland.nix + binds.nix).
+  # Hyprland user config lives in ./hyprland as Lua (settings.lua + binds.lua).
 }

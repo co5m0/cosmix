@@ -35,7 +35,7 @@
     # Compositor + shell
     # Pinned to a release tag for stable cache hits — `main` would change
     # between flake updates and force fresh compiles each time.
-    hyprland.url = "github:hyprwm/Hyprland/v0.55.0";
+    hyprland.url = "github:hyprwm/Hyprland/v0.57.1";
 
     # Pinned to /stable per upstream NixOS-flake docs:
     # https://danklinux.com/docs/dankmaterialshell/nixos-flake
