@@ -152,6 +152,32 @@ autocmd("TermOpen", {
     end,
 })
 
+-- Called over RPC by `agents pick`: focus the terminal whose job is an ancestor of pid
+function _G.agent_focus(pid)
+    local terms = {}
+    for _, b in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.bo[b].buftype == "terminal" and vim.b[b].terminal_job_pid then
+            terms[vim.b[b].terminal_job_pid] = b
+        end
+    end
+    while pid and pid > 1 and not terms[pid] do
+        local proc = vim.api.nvim_get_proc(pid)
+        pid = proc and proc.ppid
+    end
+    local buf = pid and terms[pid]
+    if not buf then
+        return 0
+    end
+    local win = vim.fn.win_findbuf(buf)[1]
+    if win then
+        vim.api.nvim_set_current_win(win)
+    else
+        vim.api.nvim_set_current_buf(buf)
+    end
+    vim.cmd("startinsert")
+    return 1
+end
+
 -- The tabline is not redrawn when b:term_title changes
 autocmd({ "TermLeave", "TextChangedT", "BufEnter" }, {
     group = term_settings,
@@ -448,6 +474,7 @@ require("lazy").setup({
             local agent_clis = { claude = true, codex = true, antigravity = true, pi = true }
             vim.api.nvim_set_hl(0, "AgentBusy", { fg = "#61afef", default = true })
             vim.api.nvim_set_hl(0, "AgentIdle", { fg = "#98c379", default = true })
+            vim.api.nvim_set_hl(0, "AgentInput", { fg = "#e5c07b", default = true })
 
             local function find_agent(pid)
                 local proc = vim.api.nvim_get_proc(pid)
@@ -455,29 +482,41 @@ require("lazy").setup({
                     -- nix wraps binaries: claude runs as .claude-wrapped
                     local name = proc.name:gsub("^%.", ""):gsub("%-wrapped$", "")
                     if agent_clis[name] then
-                        return name
+                        return name, pid
                     end
                 end
                 for _, child in ipairs(vim.api.nvim_get_proc_children(pid)) do
-                    local nested = find_agent(child)
+                    local nested, nested_pid = find_agent(child)
                     if nested then
-                        return nested
+                        return nested, nested_pid
                     end
                 end
             end
 
             local function agent_picker()
+                -- status written by `agents hook`; agents without hooks fall back to output activity
+                local states = {}
+                for _, f in ipairs(vim.fn.glob((vim.env.XDG_RUNTIME_DIR or "/tmp") .. "/agents/*", false, true)) do
+                    local fields = vim.split(vim.fn.readfile(f)[1] or "", "\31")
+                    if fields[3] then
+                        states[tonumber(fields[3])] = fields[1]
+                    end
+                end
                 local entries = {}
                 for _, buf in ipairs(vim.api.nvim_list_bufs()) do
                     if vim.bo[buf].buftype == "terminal" then
                         local pid = vim.b[buf].terminal_job_pid
-                        local agent = pid and find_agent(pid)
+                        local agent, agent_pid
+                        if pid then
+                            agent, agent_pid = find_agent(pid)
+                        end
                         if agent then
                             -- ponytail: status is a snapshot at picker open; reopen to refresh
                             local now = (vim.uv or vim.loop).now()
+                            local active = now - (terminal_activity[buf] or 0) < 2000
                             table.insert(entries, {
                                 bufnr = buf,
-                                busy = now - (terminal_activity[buf] or 0) < 2000,
+                                state = states[agent_pid] or (active and "busy" or "idle"),
                                 display = string.format("%s: %s", agent, vim.b[buf].term_title or ""),
                             })
                         end
@@ -493,7 +532,9 @@ require("lazy").setup({
                                     value = e,
                                     ordinal = e.display,
                                     display = function()
-                                        local hl = e.busy and "AgentBusy" or "AgentIdle"
+                                        local hl = e.state == "busy" and "AgentBusy"
+                                            or e.state == "input" and "AgentInput"
+                                            or "AgentIdle"
                                         return "● " .. e.display, { { { 0, #"●" }, hl } }
                                     end,
                                 }

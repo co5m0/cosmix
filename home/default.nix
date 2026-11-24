@@ -108,6 +108,19 @@
         text = builtins.readFile ./hypr/configure-monitor.sh;
       })
 
+      (pkgs.writeShellApplication {
+        name = "agents";
+        runtimeInputs = with pkgs; [
+          jq
+          fzf
+          gawk
+          coreutils
+          tmux
+          neovim
+        ];
+        text = builtins.readFile ./agents/agents.sh;
+      })
+
       # --- LLM CLIs ---
       inputs.llm-agents.packages.${pkgs.system}.pi
       inputs.llm-agents.packages.${pkgs.system}.claude-code
