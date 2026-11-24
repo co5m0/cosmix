@@ -154,9 +154,7 @@ in
     config.programs.vicinae.input-server.package
   ];
 
-  # Upstream pins gcc15Stdenv, but numen follows our default (gcc 16) stdenv; the libstdc++ mismatch fails the link.
-  programs.vicinae.input-server.package =
-    inputs.vicinae.packages.${pkgs.system}.default.override { gcc15Stdenv = pkgs.stdenv; };
+  programs.vicinae.input-server.package = inputs.vicinae.packages.${pkgs.system}.default;
 
   services.dbus.packages = [ pkgs.gcr_3 ];
 

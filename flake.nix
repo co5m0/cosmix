@@ -75,7 +75,6 @@
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
 
     vicinae.url = "github:vicinaehq/vicinae";
-    vicinae.inputs.nixpkgs.follows = "nixpkgs";
 
     jailed-agents.url = "github:andersonjoseph/jailed-agents";
 
