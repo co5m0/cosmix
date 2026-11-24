@@ -83,6 +83,11 @@
       url = "github:max-sixty/worktrunk";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    no-mistakes = {
+      url = "github:kunchenguid/no-mistakes";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

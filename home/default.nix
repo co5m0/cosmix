@@ -131,6 +131,7 @@
       inputs.dagger.packages.${pkgs.system}.dagger
       inputs.vegadiff.packages.${pkgs.system}.vegadiff
       inputs.worktrunk.packages.${pkgs.system}.worktrunk
+      inputs.no-mistakes.packages.${pkgs.system}.default
 
       # --- Editor ---
       # Bare neovim (no HM module): init.lua + lazy.nvim manage plugins at
@@ -162,6 +163,8 @@
       # Wayland / Electron
       NIXOS_OZONE_WL = "1";
       MOZ_ENABLE_WAYLAND = "1";
+
+      NO_MISTAKES_TELEMETRY = "0";
 
       # Locale + editors (ported from ~/.nix/home-manager.nix)
       LANG = "en_US.UTF-8";
