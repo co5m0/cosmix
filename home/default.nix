@@ -40,6 +40,7 @@
       delta
       nnn
       yazi
+      cosmic-files
       gcc
       gnumake
       gnupg
@@ -205,7 +206,16 @@
       "x-scheme-handler/https" = "zen-beta.desktop";
       "x-scheme-handler/about" = "zen-beta.desktop";
       "x-scheme-handler/unknown" = "zen-beta.desktop";
+      "inode/directory" = "yazi-ghostty.desktop";
     };
+  };
+
+  xdg.desktopEntries.yazi-ghostty = {
+    name = "Yazi";
+    icon = "yazi";
+    exec = "ghostty -e yazi %f";
+    mimeType = [ "inode/directory" ];
+    categories = [ "System" "FileManager" ];
   };
 
   # --- Raw config files ported from ~/.config ---

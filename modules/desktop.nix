@@ -163,6 +163,7 @@ in
 
     # Kubernetes helper (system-wide so root can use it too)
     kubernetes-helm
+    xdg-terminal-exec
 
     config.programs.vicinae.input-server.package
   ];
