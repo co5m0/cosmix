@@ -1,5 +1,5 @@
 {
-  description = "Nixos config flake — pluto (laptop) + plutovm (manual-install VM)";
+  description = "co5mo hosts — pluto (laptop), plutovm (VM), akira (Mac mini), yoru (OrbStack VM)";
 
   # Hyprland binary cache — applies during `nix build`/`nixos-rebuild` even
   # before the system-level substituters in hosts/common.nix have been
@@ -25,6 +25,11 @@
     # Deliberately NOT `follows nixpkgs` — the older tree is the whole point.
     # Drop this input once tuigreet ships a fix.
     nixpkgs-tuigreet.url = "github:nixos/nixpkgs/b7c2ada94fe99c15b0dbcf4d11fd7850b957a436";
+
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # home-manager master tracks unstable.
     home-manager = {
@@ -91,69 +96,57 @@
 
   outputs =
     {
-      self,
       nixpkgs,
       home-manager,
-      sops-nix,
-      hyprland,
-      dms,
-      llm-agents,
-      vegadiff,
-      vicinae,
-      jailed-agents,
+      nix-darwin,
       ...
     }@inputs:
     let
-      system = "x86_64-linux";
+      homeManager = {
+        home-manager.useGlobalPkgs = true;
+        home-manager.useUserPackages = true;
+        home-manager.backupFileExtension = "backup";
+        home-manager.extraSpecialArgs = { inherit inputs; };
+        home-manager.users.co5mo.imports = [ ./home/core.nix ];
+      };
 
-      # Module set shared across both NixOS hosts.
-      # Per-host entry point (./hosts/{pluto,plutovm}.nix) is added on top.
-      sharedModules = [
-        ./modules/desktop.nix
-        ./modules/flatpak.nix
-
-        home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.backupFileExtension = "backup";
-          home-manager.users.co5mo = import ./home;
-          home-manager.extraSpecialArgs = {
-            inherit inputs;
-          };
-        }
-
-        inputs.nix-flatpak.nixosModules.nix-flatpak
-        hyprland.nixosModules.default
-
-        # System-wide DankMaterialShell — places quickshell configs in
-        # /etc/xdg/quickshell/dms (per upstream docs).
-        dms.nixosModules.dank-material-shell
-        vicinae.nixosModules.default
-      ];
-
-      mkHost =
-        hostModule:
+      mkNixos =
+        system: host:
         nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit inputs; };
-          modules = sharedModules ++ [ hostModule ];
+          modules = [
+            home-manager.nixosModules.home-manager
+            homeManager
+            ./modules/nixos/base.nix
+            host
+          ];
         };
     in
     {
-      # `pluto`    — real T14 laptop install (uses ./hardware-configuration.nix).
-      # `plutovm`  — manual-install VM. User installs NixOS by hand, clones the
-      #              repo inside, copies hardware-configuration.nix into
-      #              hosts/plutovm-hardware.nix, then `nixos-rebuild switch`.
+      # pluto   — T14 laptop: Hyprland desktop + dev.
+      # plutovm — manual-install QEMU VM of pluto.
+      # yoru     — disposable OrbStack VM on akira: dev only.
       nixosConfigurations = {
-        pluto = mkHost ./hosts/pluto.nix;
-        plutovm = mkHost ./hosts/plutovm.nix;
+        pluto = mkNixos "x86_64-linux" ./hosts/pluto;
+        plutovm = mkNixos "x86_64-linux" ./hosts/plutovm;
+        yoru = mkNixos "aarch64-linux" ./hosts/yoru;
       };
 
-      devShells.${system} =
+      # akira — Mac mini: macOS settings + apps, Determinate Nix.
+      darwinConfigurations.akira = nix-darwin.lib.darwinSystem {
+        specialArgs = { inherit inputs; };
+        modules = [
+          home-manager.darwinModules.home-manager
+          homeManager
+          ./hosts/akira
+        ];
+      };
+
+      devShells.x86_64-linux =
         let
           pkgs = import nixpkgs {
-            inherit system;
+            system = "x86_64-linux";
             config.allowUnfree = true;
           };
         in

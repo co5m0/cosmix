@@ -1,10 +1,49 @@
-{ config, pkgs, inputs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 
 let
   system = pkgs.stdenv.hostPlatform.system;
   pkgs-hypr = inputs.hyprland.inputs.nixpkgs.legacyPackages.${system};
 in
 {
+  imports = [
+    inputs.hyprland.nixosModules.default
+    # System-wide DankMaterialShell — places quickshell configs in
+    # /etc/xdg/quickshell/dms (per upstream docs).
+    inputs.dms.nixosModules.dank-material-shell
+    inputs.vicinae.nixosModules.default
+    ./flatpak.nix
+  ];
+
+  home-manager.users.co5mo.imports = [ ../../home/desktop.nix ];
+
+  # Hyprland Cachix (https://wiki.hypr.land/Nix/Cachix/) — the Hyprland
+  # flake isn't built by Hydra, so without this every rebuild compiles
+  # mesa/ffmpeg/Hyprland from source.
+  nix.settings = {
+    substituters = [
+      "https://hyprland.cachix.org"
+      "https://vicinae.cachix.org"
+    ];
+    trusted-substituters = [
+      "https://hyprland.cachix.org"
+      "https://vicinae.cachix.org"
+    ];
+    trusted-public-keys = [
+      "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
+      "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
+    ];
+  };
+
+  # legcord's build pulls in pnpm, which nixos-unstable currently marks insecure
+  # (CVE-2026-48995, -50014..-50017, -50573, -55699). Explicitly permit it so the
+  # config evaluates. Revisit once nixpkgs ships a patched pnpm — drop this then.
+  nixpkgs.config.permittedInsecurePackages = [ "pnpm-10.29.2" ];
+
   # --- Compositor (Hyprland nixosModule imported via flake) ---
   # Native session launch (no UWSM): Hyprland is started directly from
   # `hyprland.desktop`. Hyprland's exec-once handshake (see
@@ -52,8 +91,7 @@ in
   # login impossible. See the input comment in flake.nix for the full trace.
   nixpkgs.overlays = [
     (_final: prev: {
-      tuigreet =
-        inputs.nixpkgs-tuigreet.legacyPackages.${prev.stdenv.hostPlatform.system}.tuigreet;
+      tuigreet = inputs.nixpkgs-tuigreet.legacyPackages.${prev.stdenv.hostPlatform.system}.tuigreet;
     })
   ];
 

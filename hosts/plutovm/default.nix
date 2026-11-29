@@ -1,13 +1,18 @@
-{ config, lib, pkgs, ... }:
+{ ... }:
 
 {
   imports = [
-    ./common.nix
     # Per-VM hardware config. Absolute paths break flake pure-eval, so the
     # user copies their generated file in before first rebuild:
-    #   sudo cp /etc/nixos/hardware-configuration.nix hosts/plutovm-hardware.nix
+    #   sudo cp /etc/nixos/hardware-configuration.nix hosts/plutovm/hardware.nix
     # The repo .gitignores it so each VM keeps its own.
-    ./plutovm-hardware.nix
+    ./hardware.nix
+    ../../modules/nixos/standalone.nix
+    ../../modules/nixos/desktop.nix
+    ../../modules/nixos/dev.nix
+  ];
+  home-manager.users.co5mo.imports = [
+    ../../home/workstation.nix
   ];
 
   networking.hostName = "plutovm";
