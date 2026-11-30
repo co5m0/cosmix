@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -23,8 +23,18 @@
     programs.zsh.profileExtra = ''
       source ~/.orbstack/shell/init.zsh 2>/dev/null || :
     '';
-    # ~/.ssh/config is read-only, so OrbStack cannot add its include itself.
-    programs.ssh.includes = [ "~/.orbstack/ssh/config" ];
+    # Restore the CLI path injected by Rex after zsh startup setup.
+    programs.zsh.initContent = lib.mkAfter ''
+      if [ -n "$REX_BIN_DIR" ]; then
+        export PATH="$REX_BIN_DIR:$PATH"
+      fi
+    '';
+
+    # Home Manager owns ~/.ssh/config. Load the Rex guard first.
+    programs.ssh.includes = [
+      "/Users/co5mo/.config/rex/ssh_config"
+      "~/.orbstack/ssh/config"
+    ];
     # Keychain stores the key passphrase; IgnoreUnknown keeps non-Apple ssh working.
     programs.ssh.matchBlocks."*" = {
       addKeysToAgent = "yes";
