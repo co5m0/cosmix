@@ -1,0 +1,35 @@
+{
+  "lastChangelogVersion": "1.6.0",
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-6.1-sol",
+  "defaultThinkingLevel": "high",
+  "packages": [
+    "npm:pi-web-access",
+    "npm:@juicesharp/rpiv-ask-user-question",
+    "git:github.com/DietrichGebert/ponytail",
+    "npm:@narumitw/pi-plan-mode",
+    "npm:@tintinweb/pi-subagents",
+    "npm:pi-open-tui"
+  ],
+  "theme": "system",
+  "modelThinkingLevels": {
+    "openai-codex/gpt-6-sol": "medium",
+    "openai-codex/gpt-6-luna": "high",
+    "openai-codex/gpt-6-astra": "medium"
+  },
+  "enabledModels": [
+    "openai-codex/gpt-6.2-sol",
+    "openai-codex/gpt-6.2-astra",
+    "openai-codex/gpt-6.1-terra",
+    "openai-codex/gpt-6-luna"
+  ],
+  "enableInstallTelemetry": false,
+  "tuiMode": "regular",
+  "fullscreenScrollbar": "auto",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:@narumitw/pi-plan-mode\",\"scope\":\"user\"}": "0.62.0",
+    "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.26.3",
+    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.7"
+  }
+}

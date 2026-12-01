@@ -61,10 +61,26 @@ in
       "$HOME/.local/share/flutter/bin"
     ];
 
-    file.".npmrc".text = ''
-      prefix=${config.home.homeDirectory}/.npm-global
-      cache=${config.home.homeDirectory}/.cache/npm
-    '';
+    file = {
+      ".npmrc".text = ''
+        prefix=${config.home.homeDirectory}/.npm-global
+        cache=${config.home.homeDirectory}/.cache/npm
+      '';
+
+      ".pi/agent/agents/Explore.md".source = ./pi/agent/agents/Explore.md;
+      ".pi/agent/skills" = {
+        source = ./pi/agent/skills;
+        recursive = true;
+      };
+    }
+    # pi writes to its JSON files, so link the repo copies instead of the read-only store.
+    // lib.genAttrs [
+      ".pi/web-search.json"
+      ".pi/agent/open-tui.json"
+      ".pi/agent/settings.json"
+    ] (p: {
+      source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.nix/home/pi/${lib.removePrefix ".pi/" p}";
+    });
   };
 
   programs.zsh = {
