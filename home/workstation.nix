@@ -33,7 +33,6 @@ in
       fence
 
       inputs.vegadiff.packages.${system}.vegadiff
-      inputs.no-mistakes.packages.${system}.default
 
       noto-fonts
       noto-fonts-cjk-sans
@@ -44,8 +43,6 @@ in
       nerd-fonts.meslo-lg
       nerd-fonts.symbols-only
     ];
-
-    sessionVariables.NO_MISTAKES_TELEMETRY = "0";
 
     file = {
       ".tmux.conf".source = "${inputs.oh-my-tmux}/.tmux.conf";
