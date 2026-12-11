@@ -29,6 +29,8 @@
     stateVersion = "25.11";
   };
 
+  xdg.enable = true;
+
   xdg.configFile = {
     # Neovim — recursive deploy. lazy.nvim bootstraps from init.lua at first
     # launch and pulls plugins per lazy-lock.json. .neoconf.json is the
