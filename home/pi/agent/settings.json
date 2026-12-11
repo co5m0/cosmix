@@ -1,7 +1,7 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.9.1",
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "high",
   "packages": [
     "npm:pi-web-access",
@@ -9,7 +9,8 @@
     "git:github.com/DietrichGebert/ponytail",
     "npm:@narumitw/pi-plan-mode",
     "npm:@tintinweb/pi-subagents",
-    "npm:pi-open-tui"
+    "npm:pi-open-tui",
+    "npm:pi-image-paste"
   ],
   "theme": "system",
   "modelThinkingLevels": {
@@ -28,8 +29,11 @@
   "fullscreenScrollbar": "auto",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:@narumitw/pi-plan-mode\",\"scope\":\"user\"}": "0.62.0",
+    "{\"source\":\"npm:@narumitw/pi-plan-mode\",\"scope\":\"user\"}": "0.64.0",
     "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.26.3",
-    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.7"
+    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.10"
+  },
+  "terminal": {
+    "showTerminalProgress": true
   }
 }
