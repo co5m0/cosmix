@@ -54,6 +54,13 @@
 
   environment.systemPackages = [ pkgs.git ];
 
+  # coreutils is a multicall binary that dispatches on argv0; Rex starts commands
+  # with a login argv0 ("-env"), so /usr/bin/env must not depend on argv0.
+  environment.usrbinenv = "${pkgs.writeScript "env" ''
+    #!${pkgs.runtimeShell}
+    exec ${pkgs.coreutils}/bin/coreutils --coreutils-prog=env "$@"
+  ''}";
+
   nixpkgs.config.allowUnfree = true;
 
   documentation.man.cache.enable = true;
