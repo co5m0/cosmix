@@ -1,5 +1,5 @@
 {
-  description = "co5mo hosts — pluto (laptop), plutovm (VM), akira (Mac mini), yoru (OrbStack VM)";
+  description = "co5mo hosts — pluto (laptop), plutovm (VM), akira (Mac mini), yoru (OrbStack VM), crostini (ChromeOS Baguette VM)";
 
   # Hyprland binary cache — applies during `nix build`/`nixos-rebuild` even
   # before the system-level substituters in hosts/common.nix have been
@@ -87,6 +87,11 @@
       url = "github:max-sixty/worktrunk";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nixos-crostini = {
+      url = "github:co5m0/nixos-crostini";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -119,13 +124,15 @@
         };
     in
     {
-      # pluto   — T14 laptop: Hyprland desktop + dev.
-      # plutovm — manual-install QEMU VM of pluto.
+      # pluto    — T14 laptop: Hyprland desktop + dev.
+      # plutovm  — manual-install QEMU VM of pluto.
       # yoru     — disposable OrbStack VM on akira: dev only.
+      # crostini — ChromeOS Baguette VM: dev only.
       nixosConfigurations = {
         pluto = mkNixos "x86_64-linux" ./hosts/pluto;
         plutovm = mkNixos "x86_64-linux" ./hosts/plutovm;
         yoru = mkNixos "aarch64-linux" ./hosts/yoru;
+        crostini = mkNixos "x86_64-linux" ./hosts/crostini;
       };
 
       # akira — Mac mini: macOS settings + apps, Determinate Nix.

@@ -768,6 +768,26 @@
         "type": "github"
       }
     },
+    "nixos-crostini": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798307837,
+        "narHash": "sha256-hC4gRH8UJkHoxc2gK4FnyNhPnJ163pXCTW6DuSStswI=",
+        "owner": "co5m0",
+        "repo": "nixos-crostini",
+        "rev": "87a308925987ec1a89deccd91608ad9cb1a7d67e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "co5m0",
+        "repo": "nixos-crostini",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1793540411,
@@ -1045,6 +1065,7 @@
         "llm-agents": "llm-agents_2",
         "nix-darwin": "nix-darwin",
         "nix-flatpak": "nix-flatpak",
+        "nixos-crostini": "nixos-crostini",
         "nixpkgs": "nixpkgs_5",
         "nixpkgs-tuigreet": "nixpkgs-tuigreet",
         "oh-my-tmux": "oh-my-tmux",
